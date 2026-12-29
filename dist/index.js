@@ -36732,6 +36732,8 @@ const MAX_CALLERS = 5;
 /** Default cap on fallback items and per-item rationale length (keeps the section budget-bounded). */
 const FALLBACK_MAX_ITEMS = 10;
 const FALLBACK_RATIONALE_CHARS = 200;
+/** Zero-width space: invisible in prose and in code spans. */
+const ZWSP = '\u200B';
 /**
  * @brief: Build the hidden marker embedded in a finding's review-comment body.
  *         The fingerprint round-trips through `findingFingerprintFromBody` so a
@@ -36876,13 +36878,15 @@ function truncate(text, max) {
  *         backtick runs (so no fenced or committable-suggestion block can form),
  *         and `@`-mentions (so rationale can't ping people). Regular inline
  *         markdown (single backticks, bold, lists) is preserved for readability.
+ *         A zero-width space breaks each token. An HTML entity would too, but
+ *         GitHub shows entities literally inside a code span (`&#64;app.route`).
  */
 function neutralizeMarkup(text) {
     return text
-        .replace(/<!--/g, '&lt;!--')
-        .replace(/-->/g, '--&gt;')
+        .replace(/<!--/g, `<!-${ZWSP}-`)
+        .replace(/-->/g, `-${ZWSP}->`)
         .replace(/`{3,}/g, '`')
-        .replace(/@(?=[A-Za-z0-9_-])/g, '&#64;');
+        .replace(/@(?=[A-Za-z0-9_-])/g, `@${ZWSP}`);
 }
 /** Neutralise + collapse to a single line (for titles and bullet rationales). */
 function escapeInline(text) {
