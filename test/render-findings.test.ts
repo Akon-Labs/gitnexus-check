@@ -111,7 +111,20 @@ describe('renderFindingComment', () => {
     const body = renderFindingComment(makeItem({ rationale: 'ping @octocat and @acme/team now' }));
     expect(body).not.toContain('@octocat');
     expect(body).not.toContain('@acme');
-    expect(body).toContain('&#64;octocat');
+    expect(body).toContain('@\u200Boctocat');
+  });
+
+  it('keeps code spans readable: no HTML entities, which GitHub shows literally there', () => {
+    const item = makeItem({
+      title: 'Check `@app.route`',
+      rationale: 'Both `@app.route("/x")` and `<!-- note -->` changed.',
+    });
+    for (const text of [renderFindingComment(item), renderFallbackSection([item])]) {
+      expect(text).not.toMatch(/&(?:#64|lt|gt);/);
+      const visible = text.replace(/\u200B/g, '');
+      expect(visible).toContain('Check `@app.route`');
+      expect(visible).toContain('`@app.route("/x")` and `<!-- note -->`');
+    }
   });
 });
 
