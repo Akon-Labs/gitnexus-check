@@ -121,6 +121,7 @@ describe('renderFindingComment', () => {
     });
     for (const text of [renderFindingComment(item), renderFallbackSection([item])]) {
       expect(text).not.toMatch(/&(?:#64|lt|gt);/);
+      expect(text).toContain('`@\u200Bapp.route`');
       const visible = text.replace(/\u200B/g, '');
       expect(visible).toContain('Check `@app.route`');
       expect(visible).toContain('`@app.route("/x")` and `<!-- note -->`');
